@@ -28,14 +28,13 @@ python -m pip install numpy opencv-python matplotlib huggingface_hub
 ### 4. Download the dataset
 
 Dataset: [MVTec Anomaly Detection](https://www.mvtec.com/company/research/datasets/mvtec-ad)
+(download from hugging face if link is not working)
 
 We use the **transistor** and **cable** categories.
 
 ```powershell
 hf download foersben/mvtec-ad --repo-type dataset --include "transistor/**" --include "cable/**" --local-dir data
 ```
-
-The dataset is stored locally in `data/` and is not pushed to GitHub.
 
 ## Project Structure
 
