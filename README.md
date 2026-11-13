@@ -1,61 +1,88 @@
-# assembly-anomaly-detection
+# Assembly Anomaly Detection
 
-CSC 491 — Visual Detection of Assembly Anomalies in Manufactured Products
-
-Detect assembly defects in manufactured products using classical image processing and compare results with a CNN-based approach.
+This project aims to detect assembly defects in manufactured products, such as missing, misplaced, or bent components, using image processing techniques.
+We use the MVTec Anomaly Detection dataset, focusing on the transistor and cable categories. 
 
 ## Setup
 
-**1. Clone the repository**
+### 1. Clone the repository
 
-```bash
-git clone <REPO_URL>
+```powershell
+git clone <REPOSITORY_URL>
 cd assembly-anomaly-detection
 ```
 
-**2. Create a virtual environment**
+### 2. Create a virtual environment
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**3. Install dependencies**
+### 3. Install dependencies
 
-```bash
-pip install numpy opencv-python matplotlib huggingface_hub
+```powershell
+python -m pip install numpy opencv-python matplotlib huggingface_hub
 ```
 
-**4. Download the dataset**
+### 4. Download the dataset
 
-Download the transistor and cable categories of MVTec AD:
+Dataset: [MVTec Anomaly Detection](https://www.mvtec.com/company/research/datasets/mvtec-ad)
+
+We use the **transistor** and **cable** categories.
 
 ```powershell
 hf download foersben/mvtec-ad --repo-type dataset --include "transistor/**" --include "cable/**" --local-dir data
 ```
 
-The dataset should be organized as:
+The dataset is stored locally in `data/` and is not pushed to GitHub.
+
+## Project Structure
 
 ```text
-data/
-├── transistor/
-│   ├── train/
-│   ├── test/
-│   └── ground_truth/
-└── cable/
-    ├── train/
-    ├── test/
-    └── ground_truth/
+assembly-anomaly-detection/
+├── data/
+│   ├── transistor/
+│   │   ├── train/
+│   │   ├── test/
+│   │   └── ground_truth/
+│   └── cable/
+│       ├── train/
+│       ├── test/
+│       └── ground_truth/
+├── src/
+│   ├── explore_data.py
+│   ├── preprocessing.py
+│   ├── test_preprocessing.py
+│   ├── reference.py
+│   ├── test_reference.py
+│   ├── detection.py
+│   ├── test_detection.py
+│   └── compare_good_defective.py
+├── results/
+├── .gitignore
+└── README.md
 ```
 
-## Run
+## How to Test
 
-From the project root directory:
+Run the following commands from the project root:
 
-```bash
+```powershell
+# Explore the dataset
 python src/explore_data.py
+
+# Test preprocessing
+python src/test_preprocessing.py
+
+# Compare mean and median references
+python src/test_reference.py
+
+# Test binary defect masks and thresholds
+python src/test_detection.py
+
+# Compare good and defective images
+python src/compare_good_defective.py
 ```
 
-## Notes
-
-- Dataset source: [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad).
+The scripts display visualizations, and the reference, detection, and comparison scripts save figures in `results/`.
