@@ -5,46 +5,78 @@ import cv2
 import matplotlib.pyplot as plt
 
 from preprocessing import preprocess_image
-from reference import build_reference, calculate_difference
+from reference import (
+    build_reference,
+    build_median_reference,
+    calculate_difference,
+)
 
-
-# Use the transistor category
 train_dir = Path("data/transistor/train/good")
 
-# Build reference using 20 images initially for speed
-reference = build_reference(train_dir, max_images=20)
+# Build both reference images using the same 20 images
+mean_reference = build_reference(train_dir, max_images=20)
+median_reference = build_median_reference(train_dir, max_images=20)
 
-# Load a different good image for comparison
+# Select a good image NOT included in either reference
 image_paths = sorted(train_dir.glob("*.png"))
-
-if len(image_paths) < 21:
-    raise ValueError("Need at least 21 training images.")
 
 image = cv2.imread(str(image_paths[20]))
 image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 processed = preprocess_image(image)
 
-# Calculate difference
-difference_map = calculate_difference(processed, reference)
+# Calculate differences using each reference
+mean_difference = calculate_difference(processed, mean_reference)
+median_difference = calculate_difference(processed, median_reference)
 
-# Display results
-fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+# Display all results
+fig, axes = plt.subplots(2, 3, figsize=(15, 9))
 
-axes[0].imshow(processed)
-axes[0].set_title("Good Image")
+axes[0, 0].imshow(processed)
+axes[0, 0].set_title("Good Image")
 
-axes[1].imshow(reference)
-axes[1].set_title("Mean Reference")
+axes[0, 1].imshow(mean_reference)
+axes[0, 1].set_title("Mean Reference")
 
-axes[2].imshow(difference_map, cmap="gray", vmin=0, vmax=1)
-axes[2].set_title("Difference Map")
+axes[0, 2].imshow(mean_difference, cmap="gray", vmin=0, vmax=1)
+axes[0, 2].set_title("Mean Difference Map")
 
-for ax in axes:
+axes[1, 0].imshow(processed)
+axes[1, 0].set_title("Same Good Image")
+
+axes[1, 1].imshow(median_reference)
+axes[1, 1].set_title("Median Reference")
+
+axes[1, 2].imshow(median_difference, cmap="gray", vmin=0, vmax=1)
+axes[1, 2].set_title("Median Difference Map")
+
+
+for ax in axes.flat:
     ax.axis("off")
 
 plt.tight_layout()
 plt.show()
 
-print("Difference map shape:", difference_map.shape)
-print("Average difference:", difference_map.mean())
-print("Maximum difference:", difference_map.max())
+# Compare numerical differences
+print("Mean reference average difference:", mean_difference.mean())
+print("Median reference average difference:", median_difference.mean())
+
+
+# Compare both references across 10 held-out good images
+print("\nComparing mean vs median on good images:")
+
+mean_scores = []
+median_scores = []
+
+for path in image_paths[20:30]:
+    image = cv2.imread(str(path))
+    image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    processed = preprocess_image(image)
+
+    mean_diff = calculate_difference(processed, mean_reference)
+    median_diff = calculate_difference(processed, median_reference)
+
+    mean_scores.append(mean_diff.mean())
+    median_scores.append(median_diff.mean())
+
+print(f"Mean reference average error: {sum(mean_scores)/len(mean_scores):.4f}")
+print(f"Median reference average error: {sum(median_scores)/len(median_scores):.4f}")
