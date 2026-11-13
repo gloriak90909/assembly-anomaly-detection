@@ -1,0 +1,74 @@
+
+CSC 491 - Midpoint Progress Results
+Project: Visual Detection of Assembly Anomalies in Manufactured Products
+
+REFERENCE COMPARISON
+Dataset: MVTec AD - Transistor
+Reference construction: 20 good training images
+Evaluation: 10 separate good training images
+
+Mean reference average difference: 0.1256
+Median reference average difference: 0.1139
+Reduction using median reference: 9.27%
+
+Observations:
+- Median reference produced lower average differences than mean.
+- Median reference appeared sharper around component edges.
+- Both references still highlighted normal component features.
+- Image alignment may help reduce unwanted differences.
+
+THRESHOLD EXPERIMENT
+Image: One good transistor training image
+Reference: Median
+Thresholds tested: 0.10, 0.15, 0.20, 0.25
+
+Threshold 0.10: 23.81% flagged pixels
+Threshold 0.15: 17.30% flagged pixels
+Threshold 0.20: 12.98% flagged pixels
+Threshold 0.25: 9.74% flagged pixels
+
+Observations:
+- Higher thresholds flagged fewer pixels.
+- Normal component edges and background features were flagged.
+- Threshold 0.15 is experimental, not a final selected value.
+
+GOOD VS. DEFECTIVE COMPARISON
+Dataset: MVTec AD - Transistor
+Good image: train/good/020.png
+Defective image: test/bent_lead/000.png
+Reference: Median
+Threshold: 0.15
+
+Good image flagged pixels: 17.30%
+Defective image flagged pixels: 24.34%
+Difference: 7.04 percentage points
+
+Observations:
+- The defective image produced more flagged pixels.
+- The detector highlighted normal features as well as possible defects.
+- These results are from one image of each type.
+- This is not sufficient to establish detection accuracy.
+
+PIPELINE PROGRESS
+Stage 1 - Image preprocessing: Implemented
+Stage 2 - Reference construction: Implemented
+Stage 3 - Initial binary defect masking: Implemented
+Stage 4 - Mask cleanup: Not started
+Stage 5 - Final classification: Not started
+CNN comparison: Not started
+
+EVALUATION STATUS
+Recall: Not measured
+False-alarm rate: Not measured
+Mask IoU: Not measured
+Runtime: Not measured
+Formal baseline comparison: Not completed
+Failure-case test set: Not completed
+
+NEXT STEPS
+1. Investigate alignment and normal image variation.
+2. Implement median filtering and morphological cleanup.
+3. Implement final good/defective classification.
+4. Evaluate recall, false-alarm rate, and mask IoU.
+5. Compare against the formal baseline.
+6. Complete failure-case tests and CNN comparison.
