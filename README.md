@@ -52,36 +52,50 @@ assembly-anomaly-detection/
 ├── src/
 │   ├── explore_data.py
 │   ├── preprocessing.py
-│   ├── test_preprocessing.py
 │   ├── reference.py
-│   ├── test_reference.py
 │   ├── detection.py
-│   ├── test_detection.py
-│   └── compare_good_defective.py
+│   ├── compare_good_defective.py
+│   └── test_stage_pipeline.py
 ├── results/
 ├── .gitignore
 └── README.md
 ```
 
-## How to Test
+## Run the Three-Stage Pipeline
 
-Run the following commands from the project root:
+From the project root, compare one good and one defective test image. The
+default category is transistor:
 
-```powershell
-# Explore the dataset
-python src/explore_data.py
-
-# Test preprocessing
-python src/test_preprocessing.py
-
-# Compare mean and median references
-python src/test_reference.py
-
-# Test binary defect masks and thresholds
-python src/test_detection.py
-
-# Compare good and defective images
-python src/compare_good_defective.py
+```bash
+python src/compare_good_defective.py --category transistor
 ```
 
-The scripts display visualizations, and the reference, detection, and comparison scripts save figures in `results/`.
+For cables, the pipeline also compares detected red, yellow, and blue wire
+colors with their positions in the good-training reference:
+
+```bash
+python src/compare_good_defective.py --category cable
+```
+
+Both commands show the preprocessed image, difference map, binary defect mask,
+and mask overlay, and save a figure under `results/`. Useful options:
+
+```bash
+python src/compare_good_defective.py --help
+python src/compare_good_defective.py --category cable --threshold 0.18 --allowed-shift 4
+```
+
+The reference is the mean of all good training images unless
+`--reference-images` limits the count. `--good-index` and `--defect-index`
+select test examples. The cable color ranges and tolerances are initial
+heuristics and should be tuned against held-out good and defective images.
+
+Run the automated checks for preprocessing, reference subtraction, threshold
+masks, and cable color swaps with:
+
+```bash
+python src/test_stage_pipeline.py
+```
+
+The pipeline currently has no image alignment. Evaluate small shifts before
+adding alignment, as planned.

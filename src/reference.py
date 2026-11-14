@@ -22,9 +22,9 @@ def build_reference(data_dir, max_images=None):
     if not paths:
         raise ValueError("No training images found.")
 
-    image_sum = None
+    reference = None
 
-    for path in paths:
+    for index, path in enumerate(paths, start=1):
         image = cv2.imread(str(path))
 
         if image is None:
@@ -33,12 +33,9 @@ def build_reference(data_dir, max_images=None):
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         processed = preprocess_image(image)
 
-        if image_sum is None:
-            image_sum = np.zeros_like(processed)
-
-        image_sum += processed
-
-    reference = image_sum / len(paths)
+        if reference is None:
+            reference = np.zeros_like(processed)
+        reference += (processed - reference) / index
 
     return reference
 
@@ -87,6 +84,13 @@ def calculate_difference(image, reference):
     Returns:
         2D difference map with values in [0, 1]
     """
+    image = np.asarray(image)
+    reference = np.asarray(reference)
+    if image.shape != reference.shape or image.ndim != 3 or image.shape[2] != 3:
+        raise ValueError("image and reference must have the same RGB shape.")
+    if not np.isfinite(image).all() or not np.isfinite(reference).all():
+        raise ValueError("image and reference must contain finite values.")
+
     difference = np.abs(image - reference)
 
     # Use the maximum difference across RGB channels
