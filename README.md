@@ -101,7 +101,7 @@ The five stages are implemented in `src/preprocessing.py`, `src/reference.py`,
 
 ## Video
 
-[insert link here]
+Youtube Link: https://youtu.be/LAVdsMp2K_E 
 
 ## AI use
 
