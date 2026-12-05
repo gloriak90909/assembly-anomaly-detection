@@ -161,6 +161,27 @@ def _evaluate_category(
         selected_area_threshold = float(
             np.quantile(calibration_scores, calibration_good_quantile)
         )
+        # The baseline gets its own cutoff from the same held-out images,
+        # so it is not judged with a cutoff tuned for the full pipeline.
+        baseline_calibration_scores = []
+        for path in calibration_paths:
+            calibration_image = _read_rgb(path)
+            _, _, flagged = make_final_decision(
+                create_defect_mask(
+                    _calculate_plain_difference(
+                        calibration_image, plain_reference
+                    ),
+                    difference_threshold,
+                ),
+                (calibration_image.shape[1], calibration_image.shape[0]),
+                defect_area_threshold=100,
+            )
+            baseline_calibration_scores.append(flagged)
+        baseline_area_threshold = float(
+            np.quantile(baseline_calibration_scores, calibration_good_quantile)
+        )
+    else:
+        baseline_area_threshold = defect_area_threshold
 
     final_counts = _new_counts()
     baseline_counts = _new_counts()
@@ -213,7 +234,7 @@ def _evaluate_category(
             baseline_label, baseline_mask, _ = make_final_decision(
                 baseline_mask,
                 (image.shape[1], image.shape[0]),
-                defect_area_threshold=selected_area_threshold,
+                defect_area_threshold=baseline_area_threshold,
             )
 
             truth = None
