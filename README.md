@@ -6,7 +6,7 @@ This project develops a visual inspection system that detects assembly mistakes 
 
 ## Setup
 
-From the repository root, install the pinned dependencies:
+From the repository root, use Python 3.12 to install the pinned dependencies:
 
 ```bash
 python -m venv .venv
@@ -14,16 +14,29 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-In Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
+In Windows PowerShell, use `.\.venv\Scripts\Activate.ps1` in place of the `source` command.
 
-Download the transistor and cable data into `data/`:
+## Quick evaluation
 
-```bash
-hf download foersben/mvtec-ad --repo-type dataset \
-  --include "transistor/**" --include "cable/**" --local-dir data
+Download five good training images, two test images, and the matching defect mask:
+
+```text
+hf download foersben/mvtec-ad --repo-type dataset --revision c75b39616f84db43677bcc8228caaafaf5096d7f --include "transistor/train/good/00[0-4].png" --include "transistor/test/good/000.png" --include "transistor/test/bent_lead/000.png" --include "transistor/ground_truth/bent_lead/000_mask.png" --local-dir data/quick
 ```
 
-## Run
+```text
+python src/evaluate_pipeline.py --category transistor --data-dir data/quick --reference-images 5 --max-test-images 1 --output-dir results/quick
+```
+
+Look for `results/quick/metrics.csv` for recall, false-alarm rate, and mean mask IoU. This two-image run checks that the workflow works. The results below use the full test set.
+
+## Full evaluation and inference
+
+Download both categories into `data/`:
+
+```text
+hf download foersben/mvtec-ad --repo-type dataset --revision c75b39616f84db43677bcc8228caaafaf5096d7f --include "transistor/**" --include "cable/**" --local-dir data
+```
 
 Compare one good and one defective test image:
 
@@ -32,15 +45,8 @@ python src/compare_good_defective.py --category transistor
 python src/compare_good_defective.py --category cable
 ```
 
-Run a quick evaluation or the full test set:
-
-```bash
-python src/evaluate_pipeline.py --category transistor --max-test-images 1
-python src/evaluate_pipeline.py --category all
-```
-
 The comparison saves an image to `results/<category>_comparison.png`.
-Calibrate the decision cutoff using held-out good training images with:
+To reproduce the results table, evaluate the full test set with the decision cutoff calibrated on held-out good training images:
 
 ```bash
 python src/evaluate_pipeline.py --category all --calibration-good-quantile 0.9 --output-dir results/calibrated
