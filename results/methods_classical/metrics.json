@@ -1,0 +1,106 @@
+{
+  "config": {
+    "category": "all",
+    "methods": [
+      "baseline",
+      "pipeline",
+      "pipeline_v2"
+    ],
+    "data_dir": "C:\\Users\\ghkim\\Downloads\\projects\\assembly-anomaly-detection\\data",
+    "output_dir": "..\\results\\methods_classical",
+    "reference_images": null,
+    "max_test_images": null,
+    "calibration_good_quantile": 0.9,
+    "difference_threshold": 0.15,
+    "allowed_shift": 3,
+    "pixel_quantile": 0.995,
+    "std_floor": 0.02,
+    "no_align": false,
+    "no_cable_color": false,
+    "patch_image_size": 256,
+    "coreset_ratio": 0.1,
+    "save_figures": true
+  },
+  "results": {
+    "transistor": {
+      "reference_images": 170,
+      "calibration_images": 43,
+      "methods": {
+        "baseline": {
+          "recall": 0.225,
+          "false_alarm_rate": 0.06666666666666667,
+          "mean_iou": 0.1345561693633966,
+          "image_auroc": 0.6620833333333334,
+          "cutoff": 24.45732116699219,
+          "good_count": 60,
+          "defect_count": 40,
+          "seconds": 63.4,
+          "fit_seconds": 40.5
+        },
+        "pipeline": {
+          "recall": 0.2,
+          "false_alarm_rate": 0.03333333333333333,
+          "mean_iou": 0.1439890954299185,
+          "image_auroc": 0.6620833333333334,
+          "cutoff": 36.411666870117195,
+          "good_count": 60,
+          "defect_count": 40,
+          "seconds": 47.9,
+          "fit_seconds": 28.1
+        },
+        "pipeline_v2": {
+          "recall": 0.475,
+          "false_alarm_rate": 0.03333333333333333,
+          "mean_iou": 0.13745619329592335,
+          "image_auroc": 0.8660416666666667,
+          "cutoff": 0.6127166748046888,
+          "good_count": 60,
+          "defect_count": 40,
+          "seconds": 90.0,
+          "fit_seconds": 67.1,
+          "z_threshold": 5.488254070281982
+        }
+      }
+    },
+    "cable": {
+      "reference_images": 179,
+      "calibration_images": 45,
+      "methods": {
+        "baseline": {
+          "recall": 0.13043478260869565,
+          "false_alarm_rate": 0.05172413793103448,
+          "mean_iou": 0.1163350135627237,
+          "image_auroc": 0.6458020989505248,
+          "cutoff": 36.12922668457031,
+          "good_count": 58,
+          "defect_count": 92,
+          "seconds": 53.4,
+          "fit_seconds": 28.0
+        },
+        "pipeline": {
+          "recall": 0.07608695652173914,
+          "false_alarm_rate": 0.017241379310344827,
+          "mean_iou": 0.09994234983037513,
+          "image_auroc": 0.642616191904048,
+          "cutoff": 47.72789001464844,
+          "good_count": 58,
+          "defect_count": 92,
+          "seconds": 44.9,
+          "fit_seconds": 31.6
+        },
+        "pipeline_v2": {
+          "recall": 0.2826086956521739,
+          "false_alarm_rate": 0.1206896551724138,
+          "mean_iou": 0.12534292805602415,
+          "image_auroc": 0.633339580209895,
+          "cutoff": 14.460525512695312,
+          "good_count": 58,
+          "defect_count": 92,
+          "seconds": 130.1,
+          "fit_seconds": 94.5,
+          "z_threshold": 3.858246326446533
+        }
+      }
+    }
+  }
+}

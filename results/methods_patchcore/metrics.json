@@ -1,0 +1,58 @@
+{
+  "config": {
+    "category": "all",
+    "methods": [
+      "patchcore"
+    ],
+    "data_dir": "C:\\Users\\ghkim\\Downloads\\projects\\assembly-anomaly-detection\\data",
+    "output_dir": "..\\results\\methods_patchcore",
+    "reference_images": null,
+    "max_test_images": null,
+    "calibration_good_quantile": 0.9,
+    "difference_threshold": 0.15,
+    "allowed_shift": 3,
+    "pixel_quantile": 0.995,
+    "std_floor": 0.02,
+    "no_align": false,
+    "no_cable_color": false,
+    "patch_image_size": 256,
+    "coreset_ratio": 0.01,
+    "save_figures": true
+  },
+  "results": {
+    "transistor": {
+      "reference_images": 170,
+      "calibration_images": 43,
+      "methods": {
+        "patchcore": {
+          "recall": 0.95,
+          "false_alarm_rate": 0.06666666666666667,
+          "mean_iou": 0.32447371424421345,
+          "image_auroc": 0.9929166666666667,
+          "cutoff": 2.0303993225097656,
+          "good_count": 60,
+          "defect_count": 40,
+          "seconds": 227.2,
+          "fit_seconds": 213.5
+        }
+      }
+    },
+    "cable": {
+      "reference_images": 179,
+      "calibration_images": 45,
+      "methods": {
+        "patchcore": {
+          "recall": 0.9456521739130435,
+          "false_alarm_rate": 0.06896551724137931,
+          "mean_iou": 0.4388279416613443,
+          "image_auroc": 0.9902548725637181,
+          "cutoff": 2.4848043441772463,
+          "good_count": 58,
+          "defect_count": 92,
+          "seconds": 228.8,
+          "fit_seconds": 206.8
+        }
+      }
+    }
+  }
+}
