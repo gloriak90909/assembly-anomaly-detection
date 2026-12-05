@@ -1,101 +1,56 @@
-# Assembly Anomaly Detection
+# Visual Detection of Assembly Anomalies in Manufactured Products
 
-This project aims to detect assembly defects in manufactured products, such as missing, misplaced, or bent components, using image processing techniques.
-We use the MVTec Anomaly Detection dataset, focusing on the transistor and cable categories. 
+**Team:** Gloria Kim and Lylan Bui
+
+This project develops a visual inspection system that detects assembly mistakes in overhead photos and highlights where they occur. The system compares transistors and cables with correctly assembled examples to spot defects such as bent leads and swapped wires. The team uses the transistor and cable categories from MVTec AD to measure how often the system catches defects, how often it flags good parts, and how accurately it marks the affected area.
 
 ## Setup
 
-### 1. Clone the repository
+Run these commands in PowerShell:
 
 ```powershell
-git clone <REPOSITORY_URL>
+git clone https://github.com/gloriak90909/assembly-anomaly-detection.git
 cd assembly-anomaly-detection
-```
-
-### 2. Create a virtual environment
-
-```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
-
-```powershell
 python -m pip install numpy opencv-python matplotlib huggingface_hub
 ```
 
-### 4. Download the dataset
-
-Dataset: [MVTec Anomaly Detection](https://www.mvtec.com/company/research/datasets/mvtec-ad)
-(download from hugging face if link is not working)
-
-We use the **transistor** and **cable** categories.
+Download the transistor and cable categories into `data/`. Each category should contain `train/`, `test/`, and `ground_truth/`. You can also use the Hugging Face mirror:
 
 ```powershell
 hf download foersben/mvtec-ad --repo-type dataset --include "transistor/**" --include "cable/**" --local-dir data
 ```
 
-## Project Structure
+## Inference and evaluation
 
-```text
-assembly-anomaly-detection/
-├── data/
-│   ├── transistor/
-│   │   ├── train/
-│   │   ├── test/
-│   │   └── ground_truth/
-│   └── cable/
-│       ├── train/
-│       ├── test/
-│       └── ground_truth/
-├── src/
-│   ├── explore_data.py
-│   ├── preprocessing.py
-│   ├── reference.py
-│   ├── detection.py
-│   ├── compare_good_defective.py
-│   └── test_stage_pipeline.py
-├── results/
-├── .gitignore
-└── README.md
-```
+From the repo root, run either command to compare one good and one defective test image:
 
-## Run the Three-Stage Pipeline
-
-From the project root, compare one good and one defective test image. The
-default category is transistor:
-
-```bash
+```powershell
 python src/compare_good_defective.py --category transistor
-```
-
-For cables, the pipeline also compares detected red, yellow, and blue wire
-colors with their positions in the good-training reference:
-
-```bash
 python src/compare_good_defective.py --category cable
 ```
 
-Both commands show the preprocessed image, difference map, binary defect mask,
-and mask overlay, and save a figure under `results/`. Useful options:
+The demo prints the percentage of flagged pixels for each image and saves a figure with the difference maps, binary masks, and overlays to `results/<category>_comparison.png`. Use `--help` to see options for choosing images and adjusting the threshold.
 
-```bash
-python src/compare_good_defective.py --help
-python src/compare_good_defective.py --category cable --threshold 0.18 --allowed-shift 4
-```
+**Single-image inference command:** []
 
-The reference is the mean of all good training images unless
-`--reference-images` limits the count. `--good-index` and `--defect-index`
-select test examples. The cable color ranges and tolerances are initial
-heuristics and should be tuned against held-out good and defective images.
+**Full test-set evaluation command:** []
 
-Run the automated checks for preprocessing, reference subtraction, threshold
-masks, and cable color swaps with:
+## Results
 
-```bash
-python src/test_stage_pipeline.py
-```
+| Method | Defect recall | False-alarm rate | Mean mask IoU on defective images | Time per image |
+| --- | ---: | ---: | ---: | ---: |
+| Plain subtraction and thresholding | [] | [] | [] | [] |
+| Full classical pipeline | [] | [] | [] | [] |
+| ResNet-18 patch matching | [] | [] | [] | [] |
 
-The pipeline currently has no image alignment. Evaluate small shifts before
-adding alignment, as planned.
+Our targets are at least 90% recall, at most 10% false alarms, and mean mask IoU of at least 0.50. In an early transistor comparison with one image of each type, the mask flagged 17.30% of pixels in the good image and 24.34% in the defective image. [Midpoint experiment notes](results/progress_metrics.txt)
+
+## Video
+
+[]
+
+## AI use
+
+We used Codex to draft the script for testing brightness, blur, and small shifts. We checked the transformed masks against the images and used the script to compare the baseline and full pipeline under the same conditions.
