@@ -4,6 +4,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from decision import make_final_decision
+from mask_cleanup import clean_defect_mask
 from preprocessing import preprocess_image
 
 

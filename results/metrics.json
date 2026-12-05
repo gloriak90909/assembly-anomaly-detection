@@ -1,0 +1,175 @@
+{
+  "config": {
+    "categories": [
+      "transistor",
+      "cable"
+    ],
+    "reference_images": null,
+    "max_test_images_per_class": null,
+    "difference_threshold": 0.15,
+    "defect_area_threshold": 1.0,
+    "median_kernel": 3,
+    "morphology_kernel": 3,
+    "opening_iterations": 1,
+    "closing_iterations": 1,
+    "allowed_shift": 3
+  },
+  "results": {
+    "transistor": {
+      "pipeline": {
+        "recall": 1.0,
+        "false_alarm_rate": 1.0,
+        "mean_iou": 0.1431430831145232,
+        "good_count": 60,
+        "defect_count": 40
+      },
+      "baseline": {
+        "recall": 1.0,
+        "false_alarm_rate": 1.0,
+        "mean_iou": 0.1327700636526647,
+        "good_count": 60,
+        "defect_count": 40
+      },
+      "failure_cases": [
+        {
+          "category": "transistor",
+          "image": "test/good/000.png",
+          "ground_truth_label": "good",
+          "predicted_label": "defective",
+          "flagged_percentage": 24.446487426757812,
+          "mask_iou": null,
+          "failure_reason": "false_alarm",
+          "baseline_prediction": "defective"
+        },
+        {
+          "category": "transistor",
+          "image": "test/good/001.png",
+          "ground_truth_label": "good",
+          "predicted_label": "defective",
+          "flagged_percentage": 27.58941650390625,
+          "mask_iou": null,
+          "failure_reason": "false_alarm",
+          "baseline_prediction": "defective"
+        },
+        {
+          "category": "transistor",
+          "image": "test/damaged_case/002.png",
+          "ground_truth_label": "defective",
+          "predicted_label": "defective",
+          "flagged_percentage": 23.5015869140625,
+          "mask_iou": 0.00025295442867870837,
+          "failure_reason": "low_mask_iou",
+          "baseline_prediction": "defective"
+        },
+        {
+          "category": "transistor",
+          "image": "test/bent_lead/001.png",
+          "ground_truth_label": "defective",
+          "predicted_label": "defective",
+          "flagged_percentage": 29.409408569335938,
+          "mask_iou": 0.0006021787923578037,
+          "failure_reason": "low_mask_iou",
+          "baseline_prediction": "defective"
+        },
+        {
+          "category": "transistor",
+          "image": "test/good/002.png",
+          "ground_truth_label": "good",
+          "predicted_label": "defective",
+          "flagged_percentage": 34.48753356933594,
+          "mask_iou": null,
+          "failure_reason": "false_alarm",
+          "baseline_prediction": "defective"
+        },
+        {
+          "category": "transistor",
+          "image": "test/good/003.png",
+          "ground_truth_label": "good",
+          "predicted_label": "defective",
+          "flagged_percentage": 13.507461547851562,
+          "mask_iou": null,
+          "failure_reason": "false_alarm",
+          "baseline_prediction": "defective"
+        }
+      ]
+    },
+    "cable": {
+      "pipeline": {
+        "recall": 1.0,
+        "false_alarm_rate": 1.0,
+        "mean_iou": 0.09972767534668112,
+        "good_count": 58,
+        "defect_count": 92
+      },
+      "baseline": {
+        "recall": 1.0,
+        "false_alarm_rate": 1.0,
+        "mean_iou": 0.11552529223637356,
+        "good_count": 58,
+        "defect_count": 92
+      },
+      "failure_cases": [
+        {
+          "category": "cable",
+          "image": "test/good/000.png",
+          "ground_truth_label": "good",
+          "predicted_label": "defective",
+          "flagged_percentage": 33.0596923828125,
+          "mask_iou": null,
+          "failure_reason": "false_alarm",
+          "baseline_prediction": "defective"
+        },
+        {
+          "category": "cable",
+          "image": "test/good/001.png",
+          "ground_truth_label": "good",
+          "predicted_label": "defective",
+          "flagged_percentage": 31.76116943359375,
+          "mask_iou": null,
+          "failure_reason": "false_alarm",
+          "baseline_prediction": "defective"
+        },
+        {
+          "category": "cable",
+          "image": "test/poke_insulation/002.png",
+          "ground_truth_label": "defective",
+          "predicted_label": "defective",
+          "flagged_percentage": 36.95945739746094,
+          "mask_iou": 0.0037253940816800394,
+          "failure_reason": "low_mask_iou",
+          "baseline_prediction": "defective"
+        },
+        {
+          "category": "cable",
+          "image": "test/cut_outer_insulation/003.png",
+          "ground_truth_label": "defective",
+          "predicted_label": "defective",
+          "flagged_percentage": 35.590362548828125,
+          "mask_iou": 0.009964707223749838,
+          "failure_reason": "low_mask_iou",
+          "baseline_prediction": "defective"
+        },
+        {
+          "category": "cable",
+          "image": "test/good/002.png",
+          "ground_truth_label": "good",
+          "predicted_label": "defective",
+          "flagged_percentage": 35.9222412109375,
+          "mask_iou": null,
+          "failure_reason": "false_alarm",
+          "baseline_prediction": "defective"
+        },
+        {
+          "category": "cable",
+          "image": "test/good/003.png",
+          "ground_truth_label": "good",
+          "predicted_label": "defective",
+          "flagged_percentage": 30.086135864257812,
+          "mask_iou": null,
+          "failure_reason": "false_alarm",
+          "baseline_prediction": "defective"
+        }
+      ]
+    }
+  }
+}

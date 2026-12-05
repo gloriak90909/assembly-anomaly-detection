@@ -1,74 +1,56 @@
 
-CSC 491 - Midpoint Progress Results
-Project: Visual Detection of Assembly Anomalies in Manufactured Products
+Visual Detection of Assembly Anomalies - Evaluation Snapshot
 
-REFERENCE COMPARISON
-Dataset: MVTec AD - Transistor
-Reference construction: 20 good training images
-Evaluation: 10 separate good training images
+Command:
+python src/evaluate_pipeline.py --category all
 
-Mean reference average difference: 0.1256
-Median reference average difference: 0.1139
-Reduction using median reference: 9.27%
+Settings:
+- Difference threshold: 0.15
+- Defective if cleaned mask area exceeds: 1.0%
+- Mask cleanup: median blur (3), opening (3), closing (3), one iteration each
+- Cable color position tolerance: 3 pixels
 
-Observations:
-- Median reference produced lower average differences than mean.
-- Median reference appeared sharper around component edges.
-- Both references still highlighted normal component features.
-- Image alignment may help reduce unwanted differences.
+Full test split:
+Category   Method          Good   Defective   Recall   False-alarm   Mean IoU
+Transistor Full pipeline   60     40          1.000    1.000         0.143
+Transistor Plain baseline  60     40          1.000    1.000         0.133
+Cable      Full pipeline   58     92          1.000    1.000         0.100
+Cable      Plain baseline  58     92          1.000    1.000         0.116
 
-THRESHOLD EXPERIMENT
-Image: One good transistor training image
-Reference: Median
-Thresholds tested: 0.10, 0.15, 0.20, 0.25
+Interpretation:
+- The current default area threshold labels every good test image defective,
+  yielding a 100% false-alarm rate. Recall alone is therefore misleading.
+- Mean mask IoU is below the project's 0.5 target for both categories.
+- The full pipeline's IoU is slightly higher than baseline for transistor,
+  but lower for cable.
+- Failure-case figures, per-image predictions, and the complete metric output
+  are generated in this directory by the evaluation command.
 
-Threshold 0.10: 23.81% flagged pixels
-Threshold 0.15: 17.30% flagged pixels
-Threshold 0.20: 12.98% flagged pixels
-Threshold 0.25: 9.74% flagged pixels
+All five pipeline stages are implemented. The CNN comparison, LOCO data, and
+planned brightness/blur/shift stress tests have not been implemented.
 
-Observations:
-- Higher thresholds flagged fewer pixels.
-- Normal component edges and background features were flagged.
-- Threshold 0.15 is experimental, not a final selected value.
+Train-only threshold calibration:
+Command:
+python src/evaluate_pipeline.py --category all --calibration-good-quantile 0.9 --output-dir results/calibrated
 
-GOOD VS. DEFECTIVE COMPARISON
-Dataset: MVTec AD - Transistor
-Good image: train/good/020.png
-Defective image: test/bent_lead/000.png
-Reference: Median
-Threshold: 0.15
+The defective-area cutoff is set from the 90th percentile of flagged area on
+held-out good training images (43 transistor and 45 cable images). The test
+split is used only for evaluation:
 
-Good image flagged pixels: 17.30%
-Defective image flagged pixels: 24.34%
-Difference: 7.04 percentage points
+Category   Method          Recall   False-alarm   Mean IoU
+Transistor Calibrated       0.200    0.033         0.144
+Transistor Plain baseline   0.025    0.000         0.135
+Cable      Calibrated       0.076    0.017         0.100
+Cable      Plain baseline   0.011    0.000         0.116
 
-Observations:
-- The defective image produced more flagged pixels.
-- The detector highlighted normal features as well as possible defects.
-- These results are from one image of each type.
-- This is not sufficient to establish detection accuracy.
+Calibration lowers false alarms below 10%, but misses most defects, and mask
+IoU remains far below 0.5. Therefore neither the recall nor localization goal
+is met. The current classical pixel-reference method needs a stronger anomaly
+representation, such as pretrained patch features, before it can plausibly
+reach the goals. Do not select thresholds using the test labels.
 
-PIPELINE PROGRESS
-Stage 1 - Image preprocessing: Implemented
-Stage 2 - Reference construction: Implemented
-Stage 3 - Initial binary defect masking: Implemented
-Stage 4 - Mask cleanup: Not started
-Stage 5 - Final classification: Not started
-CNN comparison: Not started
-
-EVALUATION STATUS
-Recall: Not measured
-False-alarm rate: Not measured
-Mask IoU: Not measured
-Runtime: Not measured
-Formal baseline comparison: Not completed
-Failure-case test set: Not completed
-
-NEXT STEPS
-1. Investigate alignment and normal image variation.
-2. Implement median filtering and morphological cleanup.
-3. Implement final good/defective classification.
-4. Evaluate recall, false-alarm rate, and mask IoU.
-5. Compare against the formal baseline.
-6. Complete failure-case tests and CNN comparison.
+Failure-case observations:
+- Transistor misplacements are localized better than bent/cut leads.
+- Cable swaps and insulation defects are commonly missed or have low mask IoU.
+- Normal position variation and component edges contribute large difference
+  regions, making a single pixel-difference threshold unreliable.

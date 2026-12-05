@@ -1,0 +1,5 @@
+category,method,recall,false_alarm_rate,mean_iou,good_count,defect_count
+transistor,pipeline,1.0,1.0,0.1431430831145232,60,40
+transistor,baseline,1.0,1.0,0.1327700636526647,60,40
+cable,pipeline,1.0,1.0,0.09972767534668112,58,92
+cable,baseline,1.0,1.0,0.11552529223637356,58,92

@@ -6,51 +6,75 @@ This project develops a visual inspection system that detects assembly mistakes 
 
 ## Setup
 
-Run these commands in PowerShell:
+From the repository root, install the pinned dependencies:
 
-```powershell
-git clone https://github.com/gloriak90909/assembly-anomaly-detection.git
-cd assembly-anomaly-detection
+```bash
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install numpy opencv-python matplotlib huggingface_hub
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Download the transistor and cable categories into `data/`. Each category should contain `train/`, `test/`, and `ground_truth/`. You can also use the Hugging Face mirror:
+In Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
-```powershell
-hf download foersben/mvtec-ad --repo-type dataset --include "transistor/**" --include "cable/**" --local-dir data
+Download the transistor and cable data into `data/`:
+
+```bash
+hf download foersben/mvtec-ad --repo-type dataset \
+  --include "transistor/**" --include "cable/**" --local-dir data
 ```
 
-## Inference and evaluation
+## Run
 
-From the repo root, run either command to compare one good and one defective test image:
+Compare one good and one defective test image:
 
-```powershell
+```bash
 python src/compare_good_defective.py --category transistor
 python src/compare_good_defective.py --category cable
 ```
 
-The demo prints the percentage of flagged pixels for each image and saves a figure with the difference maps, binary masks, and overlays to `results/<category>_comparison.png`. Use `--help` to see options for choosing images and adjusting the threshold.
+Run a quick evaluation or the full test set:
 
-**Single-image inference command:** []
+```bash
+python src/evaluate_pipeline.py --category transistor --max-test-images 1
+python src/evaluate_pipeline.py --category all
+```
 
-**Full test-set evaluation command:** []
+The comparison saves an image to `results/<category>_comparison.png`.
+Calibrate the decision cutoff using held-out good training images with:
+
+```bash
+python src/evaluate_pipeline.py --category all --calibration-good-quantile 0.9 --output-dir results/calibrated
+```
+
+Evaluation saves metrics, predictions, and failure-case figures. Run tests
+with `python src/test_stage_pipeline.py`.
 
 ## Results
 
-| Method | Defect recall | False-alarm rate | Mean mask IoU on defective images | Time per image |
-| --- | ---: | ---: | ---: | ---: |
-| Plain subtraction and thresholding | [] | [] | [] | [] |
-| Full classical pipeline | [] | [] | [] | [] |
-| ResNet-18 patch matching | [] | [] | [] | [] |
+Full test-set results with the 90th-percentile, train-only calibration:
 
-Our targets are at least 90% recall, at most 10% false alarms, and mean mask IoU of at least 0.50. In an early transistor comparison with one image of each type, the mask flagged 17.30% of pixels in the good image and 24.34% in the defective image. [Midpoint experiment notes](results/progress_metrics.txt)
+| Category | Method | Recall | False-alarm rate | Mean mask IoU |
+|---|---|---:|---:|---:|
+| Transistor | Calibrated pipeline | 0.200 | 0.033 | 0.144 |
+| Transistor | Plain-subtraction baseline* | 0.025 | 0.000 | 0.135 |
+| Cable | Calibrated pipeline | 0.076 | 0.017 | 0.100 |
+| Cable | Plain-subtraction baseline* | 0.011 | 0.000 | 0.116 |
+
+Targets are at least 90% recall, at most 10% false alarms, and mean mask IoU
+of at least 0.50. Calibration meets the false-alarm target, but recall and
+localization remain below target. The baseline reuses the pipeline's
+calibrated cutoff and it is not independently calibrated. Failure examples and
+metrics are in `results/` and `results/calibrated/`.
+
+The five stages are implemented in `src/preprocessing.py`, `src/reference.py`,
+`src/detection.py`, `src/mask_cleanup.py`, and `src/decision.py`.
 
 ## Video
 
-[]
+[insert link here]
 
 ## AI use
 
-We used Codex to draft the script for testing brightness, blur, and small shifts. We checked the transformed masks against the images and used the script to compare the baseline and full pipeline under the same conditions.
+We used Codex to draft the script for testing brightness, blur, and small shifts.
+We checked the transformed masks against the images and used the script to compare
+the baseline and full pipeline under the same conditions.

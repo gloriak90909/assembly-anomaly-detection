@@ -10,6 +10,8 @@ from detection import (
     create_cable_color_mask,
     create_defect_mask,
 )
+from decision import make_final_decision
+from mask_cleanup import clean_defect_mask
 from preprocessing import preprocess_image
 from reference import build_reference, calculate_difference
 
@@ -58,6 +60,44 @@ class StagePipelineTests(unittest.TestCase):
         mask = create_defect_mask(difference, threshold=0.2)
 
         np.testing.assert_array_equal(mask, np.array([[0, 255], [0, 0]], dtype=np.uint8))
+
+    def test_mask_cleanup_removes_specks_and_fills_small_gaps(self):
+        mask = np.zeros((11, 11), dtype=np.uint8)
+        mask[3:8, 3:8] = 255
+        mask[5, 5] = 0
+        mask[0, 0] = 255
+
+        cleaned = clean_defect_mask(mask)
+
+        self.assertEqual(int(cleaned[0, 0]), 0)
+        self.assertEqual(int(cleaned[5, 5]), 255)
+        self.assertEqual(int(cleaned[4, 4]), 255)
+
+    def test_mask_cleanup_can_be_disabled(self):
+        mask = np.zeros((5, 5), dtype=np.uint8)
+        mask[0, 0] = 1
+
+        unchanged = clean_defect_mask(mask, enabled=False)
+
+        self.assertEqual(int(unchanged[0, 0]), 255)
+        self.assertEqual(int(np.count_nonzero(unchanged)), 1)
+
+    def test_final_decision_threshold_and_original_mask_size(self):
+        mask = np.array([[255, 0], [0, 0]], dtype=np.uint8)
+
+        label, resized_mask, flagged_percentage = make_final_decision(
+            mask, (8, 6), defect_area_threshold=20
+        )
+
+        self.assertEqual(label, "defective")
+        self.assertEqual(resized_mask.shape, (6, 8))
+        self.assertEqual(flagged_percentage, 25.0)
+        self.assertEqual(set(np.unique(resized_mask)), {0, 255})
+
+        boundary_label, _, _ = make_final_decision(
+            mask, (8, 6), defect_area_threshold=25
+        )
+        self.assertEqual(boundary_label, "good")
 
     def test_cable_color_mask_detects_swapped_wire_colors(self):
         image = np.full((128, 128, 3), 255, dtype=np.uint8)
