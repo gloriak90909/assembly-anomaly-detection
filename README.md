@@ -72,6 +72,30 @@ localization remain below target. The baseline reuses the pipeline's
 calibrated cutoff and it is not independently calibrated. Failure examples and
 metrics are in `results/` and `results/calibrated/`.
 
+### All methods (`python src/evaluate_methods.py --coreset-ratio 0.01`)
+
+Same split for every method: first 80% of train/good builds the reference or
+memory bank, last 20% sets every threshold (90th percentile). The baseline is
+now calibrated on its own.
+
+| Category | Method | Recall | False-alarm rate | Mean mask IoU | Image AUROC |
+|---|---|---:|---:|---:|---:|
+| Transistor | Plain-subtraction baseline | 0.225 | 0.067 | 0.135 | 0.662 |
+| Transistor | Original pipeline | 0.200 | 0.033 | 0.144 | 0.662 |
+| Transistor | Aligned z-score pipeline | 0.475 | 0.033 | 0.137 | 0.866 |
+| Transistor | ResNet-18 patch features | **0.950** | **0.067** | 0.324 | **0.993** |
+| Cable | Plain-subtraction baseline | 0.130 | 0.052 | 0.116 | 0.646 |
+| Cable | Original pipeline | 0.076 | 0.017 | 0.100 | 0.643 |
+| Cable | Aligned z-score pipeline | 0.283 | 0.121 | 0.125 | 0.633 |
+| Cable | ResNet-18 patch features | **0.946** | **0.069** | 0.439 | **0.990** |
+
+The aligned z-score pipeline (`src/improved_pipeline.py`) registers each image
+to the reference, scores pixels against the per-pixel spread of good images,
+and picks the pixel threshold from held-out good images. The patch-feature
+detector (`src/patch_features.py`) is a PatchCore-style nearest-neighbour
+search over ImageNet ResNet-18 layer2/layer3 features; it needs `torch` and
+`torchvision` (CPU builds are enough).
+
 The five stages are implemented in `src/preprocessing.py`, `src/reference.py`,
 `src/detection.py`, `src/mask_cleanup.py`, and `src/decision.py`.
 
